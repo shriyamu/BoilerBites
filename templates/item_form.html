@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if item else 'Add' }} Item{% endblock %}
+{% block content %}
+  <h1>{{ 'Edit' if item else 'Add' }} Menu Item</h1>
+  <form method="post" class="form">
+    <label>Name
+      <input name="name" required value="{{ item.name if item else '' }}">
+    </label>
+
+    <label>Dining Court – Station
+      {# options come from the Stations + DiningCourts tables #}
+      <select name="station_id" required>
+        {% for s in stations %}
+          <option value="{{ s.station_id }}"
+            {% if item and item.station_id == s.station_id %}selected{% endif %}>
+            {{ s.court_name }} – {{ s.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>Meal Period
+      <select name="meal_period">
+        {% for p in periods %}
+          <option {% if item and item.meal_period == p %}selected{% endif %}>{{ p }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <div class="two">
+      <label>Calories
+        <input type="number" name="calories" min="0" required value="{{ item.calories if item else '' }}">
+      </label>
+      <label>Protein (g)
+        <input type="number" name="protein_g" min="0" step="0.1" required value="{{ item.protein_g if item else '' }}">
+      </label>
+    </div>
+
+    <label>Rating (1–5, optional)
+      <input type="number" name="rating" min="1" max="5" step="0.1" value="{{ item.rating if item and item.rating else '' }}">
+    </label>
+
+    <label class="inline">
+      <input type="checkbox" name="is_vegetarian" {% if item and item.is_vegetarian %}checked{% endif %}> Vegetarian
+    </label>
+
+    <fieldset>
+      <legend>Contains allergens</legend>
+      {# checkboxes come from the Allergens table #}
+      {% for a in allergens %}
+        <label class="inline">
+          <input type="checkbox" name="allergens" value="{{ a.allergen_id }}"
+            {% if a.allergen_id in item_allergens %}checked{% endif %}> {{ a.name }}
+        </label>
+      {% endfor %}
+    </fieldset>
+
+    <div class="buttons">
+      <button class="btn" type="submit">Save</button>
+      <a href="{{ url_for('list_items') }}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}

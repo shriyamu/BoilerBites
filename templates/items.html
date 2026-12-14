@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Menu Items{% endblock %}
+{% block content %}
+  <div class="row-head">
+    <h1>Menu Items</h1>
+    <a class="btn" href="{{ url_for('create_item') }}">+ Add Item</a>
+  </div>
+  <table>
+    <thead>
+      <tr><th>Item</th><th>Dining Court</th><th>Station</th><th>Meal</th>
+          <th>Calories</th><th>Protein (g)</th><th>Veg</th><th>Rating</th><th>Allergens</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for i in items %}
+      <tr>
+        <td>{{ i.name }}</td><td>{{ i.court_name }}</td><td>{{ i.station_name }}</td>
+        <td>{{ i.meal_period }}</td><td>{{ i.calories }}</td><td>{{ i.protein_g }}</td>
+        <td>{{ '✓' if i.is_vegetarian else '' }}</td><td>{{ i.rating or '–' }}</td>
+        <td class="muted">{{ i.allergens or 'none' }}</td>
+        <td class="actions">
+          <a href="{{ url_for('edit_item', item_id=i.item_id) }}">Edit</a>
+          <form method="post" action="{{ url_for('delete_item', item_id=i.item_id) }}">
+            <button class="link danger" type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="10">No items yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Report{% endblock %}
+{% block content %}
+  <h1>Nutrition Report</h1>
+
+  <form method="get" class="filters">
+    <label>Dining Court
+      <select name="court_id">
+        <option value="">All</option>
+        {% for c in courts %}
+          <option value="{{ c.court_id }}" {% if f.court_id == c.court_id %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>Station
+      <select name="station_id">
+        <option value="">All</option>
+        {% for s in stations %}
+          <option value="{{ s.station_id }}" {% if f.station_id == s.station_id %}selected{% endif %}>{{ s.court_name }} – {{ s.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>Meal
+      <select name="meal_period">
+        <option value="">All</option>
+        {% for p in periods %}
+          <option {% if f.meal_period == p %}selected{% endif %}>{{ p }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>Calories from
+      <input type="number" name="min_cal" min="0" value="{{ f.min_cal if f.min_cal is not none else '' }}">
+    </label>
+    <label>to
+      <input type="number" name="max_cal" min="0" value="{{ f.max_cal if f.max_cal is not none else '' }}">
+    </label>
+
+    <label class="inline"><input type="checkbox" name="veg_only" {% if f.veg_only %}checked{% endif %}> Vegetarian only</label>
+
+    <fieldset>
+      <legend>Exclude items containing</legend>
+      {% for a in allergens %}
+        <label class="inline">
+          <input type="checkbox" name="exclude" value="{{ a.allergen_id }}" {% if a.allergen_id in f.exclude %}checked{% endif %}> {{ a.name }}
+        </label>
+      {% endfor %}
+    </fieldset>
+
+    <div class="buttons">
+      <button class="btn" type="submit">Run Report</button>
+      <a href="{{ url_for('report') }}">Reset</a>
+    </div>
+  </form>
+
+  <div class="stats">
+    <div><span>{{ stats.n }}</span>items</div>
+    <div><span>{{ stats.avg_cal or '–' }}</span>avg calories</div>
+    <div><span>{{ stats.avg_protein or '–' }}</span>avg protein (g)</div>
+    <div><span>{{ stats.avg_rating or '–' }}</span>avg rating</div>
+    <div><span>{{ stats.pct_veg if stats.pct_veg is not none else '–' }}%</span>vegetarian</div>
+    <div><span>{{ stats.pct_cal_from_protein if stats.pct_cal_from_protein is not none else '–' }}%</span>calories from protein</div>
+  </div>
+
+  <table>
+    <thead><tr><th>Item</th><th>Dining Court</th><th>Station</th><th>Meal</th><th>Calories</th><th>Protein (g)</th><th>Veg</th><th>Rating</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr><td>{{ r.name }}</td><td>{{ r.court_name }}</td><td>{{ r.station_name }}</td><td>{{ r.meal_period }}</td>
+          <td>{{ r.calories }}</td><td>{{ r.protein_g }}</td><td>{{ '✓' if r.is_vegetarian else '' }}</td><td>{{ r.rating or '–' }}</td></tr>
+    {% else %}
+      <tr><td colspan="8">No items match these filters.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+  <h1>Boiler Bites</h1>
+  <p>Browse and manage menu items across Purdue's dining courts — Earhart, Ford, Hillenbrand, Wiley and Windsor.</p>
+  <div class="cards">
+    <a class="card" href="{{ url_for('list_items') }}"><h3>Manage Menu Items</h3><p>Add, edit and delete dishes and their allergens.</p></a>
+    <a class="card" href="{{ url_for('report') }}"><h3>Nutrition Report</h3><p>Filter by dining court, station, meal, calories and allergens.</p></a>
+  </div>
+{% endblock %}
